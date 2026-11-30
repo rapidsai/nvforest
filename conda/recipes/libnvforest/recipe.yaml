@@ -105,20 +105,17 @@ outputs:
         - libgomp >=${{ c_compiler_version }}
         - cuda-version =${{ cuda_version }}
         - rapids-logger =0.3
-        - librmm =${{ minor_version }}
         - treelite ${{ treelite_version_build }}
         - cuda-cudart-dev
       run:
         - libgomp >=${{ c_compiler_version }}
         - ${{ pin_compatible("cuda-version", upper_bound="x", lower_bound="x") }}
-        - librmm =${{ minor_version }}
         - rapids-logger =0.3
         - treelite ${{ treelite_version_run }}
       ignore_run_exports:
         by_name:
           - cuda-cudart
           - cuda-version
-          - librmm
           - libcusolver
     about:
       homepage: ${{ load_from_file("python/libnvforest/pyproject.toml").project.urls.Homepage }}

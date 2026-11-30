@@ -101,22 +101,6 @@ if(NVFOREST_ENABLE_GPU)
   endforeach()
 endif()
 
-# Set RMM logging level
-set(RMM_LOGGING_LEVEL
-    "INFO"
-    CACHE STRING "Choose the logging level.")
-set_property(
-  CACHE RMM_LOGGING_LEVEL
-  PROPERTY STRINGS
-           "TRACE"
-           "DEBUG"
-           "INFO"
-           "WARN"
-           "ERROR"
-           "CRITICAL"
-           "OFF")
-message(VERBOSE "NVFOREST_CPP: RMM_LOGGING_LEVEL = '${RMM_LOGGING_LEVEL}'.")
-
 # Set logging level
 set(LIBNVFOREST_LOGGING_LEVEL
     "DEBUG"
@@ -205,9 +189,9 @@ if(BUILD_NVFOREST_TESTS)
   find_package(Threads)
 endif()
 
-# CCCL before RMM, and RMM before RAFT
 include(cmake/thirdparty/get_cccl.cmake)
-if(NVFOREST_ENABLE_GPU)
+# RAFT (and RMM, which it brings in) are only used by the C++ tests
+if(NVFOREST_ENABLE_GPU AND BUILD_NVFOREST_TESTS)
   include(cmake/thirdparty/get_raft.cmake)
 endif()
 include(cmake/thirdparty/get_treelite.cmake)
@@ -309,10 +293,6 @@ target_include_directories(
 set(_nvforest_cpp_public_libs)
 set(_nvforest_cpp_private_libs)
 
-if(NVFOREST_USE_RAFT_STATIC AND (TARGET raft::raft))
-  copy_interface_excludes(INCLUDED_TARGET raft::raft TARGET ${NVFOREST_CPP_TARGET})
-endif()
-
 if(NVFOREST_USE_TREELITE_STATIC AND (TARGET treelite::treelite_static))
   set(TREELITE_LIBS treelite::treelite_static)
   copy_interface_excludes(INCLUDED_TARGET treelite::treelite_static TARGET ${NVFOREST_CPP_TARGET})
@@ -321,7 +301,7 @@ elseif(NVFOREST_EXPORT_TREELITE_LINKAGE)
 endif()
 
 if(NVFOREST_ENABLE_GPU)
-  list(APPEND _nvforest_cpp_public_libs raft::raft CUDA::cudart_static CCCL::CCCL)
+  list(APPEND _nvforest_cpp_public_libs CUDA::cudart_static CCCL::CCCL)
 endif()
 
 # These are always private:

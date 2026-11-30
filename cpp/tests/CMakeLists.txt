@@ -50,6 +50,7 @@ function(ConfigureTest)
             ${OpenMP_CXX_LIB_NAMES}
             Threads::Threads
             ${TREELITE_LIBS}
+            $<TARGET_NAME_IF_EXISTS:raft::raft>
             $<TARGET_NAME_IF_EXISTS:conda_env>)
   target_compile_options(${_NVFOREST_TEST_NAME} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${NVFOREST_CXX_FLAGS}>"
                                                         "$<$<COMPILE_LANGUAGE:CUDA>:${NVFOREST_CUDA_FLAGS}>")

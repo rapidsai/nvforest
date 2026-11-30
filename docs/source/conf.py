@@ -48,8 +48,6 @@ extensions = [
     "sphinx.ext.doctest",
     "sphinx.ext.intersphinx",
     "sphinx.ext.linkcode",
-    "recommonmark",
-    "sphinx_markdown_tables",
     "sphinx_copybutton",
     # sphinx-llm: generate Markdown pages and llms.txt.
     "sphinx_llm.txt",

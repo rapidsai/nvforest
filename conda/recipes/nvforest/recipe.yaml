@@ -97,7 +97,7 @@ requirements:
     - libnvforest =${{ version }}
     - librmm =${{ minor_version }}
     - numpy >=2.0,<3.0a0
-    - scikit-learn >=1.4
+    - scikit-learn >=1.5
     - pylibraft =${{ minor_version }}
     - cuda-core >=1.0.0,<2.0.0
     - python
