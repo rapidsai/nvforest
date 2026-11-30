@@ -20,6 +20,9 @@ project(
   VERSION "${RAPIDS_VERSION}"
   LANGUAGES ${language_list})
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 # Find C++ libraries from RAPIDS wheels in site-packages.
 set_property(GLOBAL PROPERTY FIND_LIBRARY_USE_LIB64_PATHS TRUE)
 
@@ -81,8 +84,11 @@ rapids_cython_create_modules(
   LINKED_LIBRARIES "${linked_libraries}"
   INSTALL_DIR nvforest/detail MODULE_PREFIX nvforest_)
 
+# The deprecated `handle=` support cimports pylibraft, so this module needs raft/rmm headers
+find_package(raft "${RAPIDS_VERSION}" REQUIRED)
+
 rapids_cython_create_modules(
   CXX
   SOURCE_FILES "nvforest/detail/raft_stream.pyx"
-  LINKED_LIBRARIES "${linked_libraries}"
+  LINKED_LIBRARIES "${linked_libraries}" raft::raft
   INSTALL_DIR nvforest/detail MODULE_PREFIX nvforest_)
