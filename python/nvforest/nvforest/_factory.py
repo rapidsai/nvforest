@@ -4,7 +4,6 @@
 #
 
 import pathlib
-import warnings
 from typing import Any, Optional, Union
 
 import treelite
@@ -19,16 +18,6 @@ from nvforest._forest_inference import (
     infer_is_classifier,
 )
 from nvforest._typing import StreamLike
-
-
-def _warn_device_id_deprecated(device_id: Optional[int]) -> None:
-    if device_id is not None:
-        warnings.warn(
-            "`device_id` is deprecated and will be removed in release 27.02. "
-            "Set the current CUDA device before loading the model instead.",
-            FutureWarning,
-            stacklevel=3,
-        )
 
 
 def get_forest_inference_class(device, is_classifier) -> type:
@@ -49,14 +38,13 @@ def make_forest_inference_object(
     *,
     treelite_model: treelite.Model,
     device: str,
-    device_id: Optional[int],
     stream: Optional[StreamLike],
     layout: str,
     default_chunk_size: Optional[int],
     align_bytes: Optional[int],
     precision: Optional[str],
 ) -> ForestInference:
-    device, device_id = infer_device(device, device_id)
+    device = infer_device(device)
     is_classifier = infer_is_classifier(treelite_model)
 
     kwargs = dict(
@@ -67,8 +55,6 @@ def make_forest_inference_object(
         align_bytes=align_bytes,
         precision=precision,
     )
-    if device == "gpu":
-        kwargs["device_id"] = device_id
 
     return get_forest_inference_class(device, is_classifier)(**kwargs)
 
@@ -82,7 +68,6 @@ def load_model(
     default_chunk_size: Optional[int] = None,
     align_bytes: Optional[int] = None,
     precision: Optional[str] = None,
-    device_id: Optional[int] = None,
     stream: Optional[StreamLike] = None,
 ) -> ForestInference:
     """Load a model into nvForest from a serialized model file.
@@ -121,17 +106,11 @@ def load_model(
         only for models trained in double precision and when exact
         conformance between results from nvForest and the original training
         framework is of paramount importance.
-    device_id : int or None, default=None
-        **Deprecated**. This argument will be removed in 27.02. Please
-        activate the correct GPU device before calling this function.
-        For GPU execution, the device on which to load and execute this
-        model. For CPU execution, this value is currently ignored.
     stream : StreamLike or None, default=None
         For GPU execution, the CUDA stream to use during model loading and
         inference. If not given, a new stream will be created. For CPU
         execution, this value is ignored.
     """
-    _warn_device_id_deprecated(device_id)
     model_path = pathlib.Path(model_file)
     if not model_path.exists():
         raise FileNotFoundError(f"Error: Model file '{model_file}' not found.")
@@ -170,7 +149,6 @@ def load_model(
     return make_forest_inference_object(
         treelite_model=tl_model,
         device=device,
-        device_id=device_id,
         stream=stream,
         layout=layout,
         default_chunk_size=default_chunk_size,
@@ -187,7 +165,6 @@ def load_from_sklearn(
     default_chunk_size: Optional[int] = None,
     align_bytes: Optional[int] = None,
     precision: Optional[str] = None,
-    device_id: Optional[int] = None,
     stream: Optional[StreamLike] = None,
 ) -> ForestInference:
     """Load a Scikit-Learn forest model to nvForest
@@ -219,23 +196,16 @@ def load_from_sklearn(
         only for models trained in double precision and when exact
         conformance between results from nvForest and the original training
         framework is of paramount importance.
-    device_id : int or None, default=None
-        **Deprecated**. This argument will be removed in 27.02. Please
-        activate the correct GPU device before calling this function.
-        For GPU execution, the device on which to load and execute this
-        model. For CPU execution, this value is currently ignored.
     stream : StreamLike or None, default=None
         For GPU execution, the CUDA stream to use during model loading and
         inference. If not given, a new stream will be created. For CPU
         execution, this value is ignored.
     """
-    _warn_device_id_deprecated(device_id)
     tl_model = treelite.sklearn.import_model(skl_model)
 
     return make_forest_inference_object(
         treelite_model=tl_model,
         device=device,
-        device_id=device_id,
         stream=stream,
         layout=layout,
         default_chunk_size=default_chunk_size,
@@ -252,7 +222,6 @@ def load_from_treelite_model(
     default_chunk_size: Optional[int] = None,
     align_bytes: Optional[int] = None,
     precision: Optional[str] = None,
-    device_id: Optional[int] = None,
     stream: Optional[StreamLike] = None,
 ) -> ForestInference:
     """Load a Treelite forest model to nvForest
@@ -284,21 +253,14 @@ def load_from_treelite_model(
         only for models trained in double precision and when exact
         conformance between results from nvForest and the original training
         framework is of paramount importance.
-    device_id : int or None, default=None
-        **Deprecated**. This argument will be removed in 27.02. Please
-        activate the correct GPU device before calling this function.
-        For GPU execution, the device on which to load and execute this
-        model. For CPU execution, this value is currently ignored.
     stream : StreamLike or None, default=None
         For GPU execution, the CUDA stream to use during model loading and
         inference. If not given, a new stream will be created. For CPU
         execution, this value is ignored.
     """
-    _warn_device_id_deprecated(device_id)
     return make_forest_inference_object(
         treelite_model=tl_model,
         device=device,
-        device_id=device_id,
         stream=stream,
         layout=layout,
         default_chunk_size=default_chunk_size,
