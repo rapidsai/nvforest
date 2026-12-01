@@ -97,22 +97,6 @@ if(NVFOREST_ENABLE_GPU)
   endforeach()
 endif()
 
-# Set RMM logging level
-set(RMM_LOGGING_LEVEL
-    "INFO"
-    CACHE STRING "Choose the logging level.")
-set_property(
-  CACHE RMM_LOGGING_LEVEL
-  PROPERTY STRINGS
-           "TRACE"
-           "DEBUG"
-           "INFO"
-           "WARN"
-           "ERROR"
-           "CRITICAL"
-           "OFF")
-message(VERBOSE "NVFOREST_CPP: RMM_LOGGING_LEVEL = '${RMM_LOGGING_LEVEL}'.")
-
 # Set logging level
 set(LIBNVFOREST_LOGGING_LEVEL
     "DEBUG"

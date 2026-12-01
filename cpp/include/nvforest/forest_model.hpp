@@ -238,7 +238,7 @@ struct forest_model {
        &output,
        &input,
        &specified_chunk_size](auto&& concrete_forest) {
-        using model_io_t = std::remove_reference_t<decltype(concrete_forest)>::io_type;
+        using model_io_t = typename std::remove_reference_t<decltype(concrete_forest)>::io_type;
         if constexpr (std::is_same_v<model_io_t, io_t>) {
           if (output.memory_type() == memory_type() && input.memory_type() == memory_type()) {
             concrete_forest.predict(

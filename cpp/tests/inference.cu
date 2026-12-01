@@ -10,12 +10,7 @@
 #include <nvforest/tree_layout.hpp>
 #include <nvforest/treelite_importer.hpp>
 
-#include <raft/core/handle.hpp>
-
-#include <rmm/cuda_stream_pool.hpp>
-
 #include <cuda/stream>
-#include <thrust/device_vector.h>
 
 #include <gtest/gtest.h>
 #include <treelite/model_builder.h>
@@ -195,45 +190,6 @@ TEST(Inference, EmptyStreamPool)
     model.predict(
       next_stream, 0, output.data(), input.data(), 1, device_type::cpu, device_type::cpu),
     std::invalid_argument);
-}
-
-// TODO(chyunsu3): Remove once we remove the RAFT dependency in 27.02.
-TEST(Inference, GPUModelWithRAFTHandle)
-{
-  auto tree_model     = get_tree_model();
-  auto nvforest_model = import_from_treelite_model(
-    *tree_model, tree_layout::breadth_first, index_type{}, false, device_type::gpu);
-
-  std::size_t n_repeat = 256;
-  auto input = thrust::device_vector<float>(repeat(std::vector<float>{-1.0f, 1.0f}, n_repeat));
-  auto const cases = std::array{
-    std::pair{infer_kind::default_kind,
-              thrust::device_vector<float>(repeat(std::vector<float>{-2.0f, 2.0f}, n_repeat))},
-    std::pair{
-      infer_kind::per_tree,
-      thrust::device_vector<float>(repeat(std::vector<float>{-1.0f, -1.0f, 1.0f, 1.0f}, n_repeat))},
-    std::pair{
-      infer_kind::leaf_id,
-      thrust::device_vector<float>(repeat(std::vector<float>{1.0f, 1.0f, 2.0f, 2.0f}, n_repeat))},
-  };
-
-  std::size_t n_streams = 4;
-  raft::handle_t handle{cuda::stream_ref{cudaStreamPerThread},
-                        std::make_shared<rmm::cuda_stream_pool>(n_streams)};
-  for (auto const& [infer_type, expected] : cases) {
-    SCOPED_TRACE(static_cast<int>(infer_type));
-    auto output = thrust::device_vector<float>(expected.size());
-    nvforest_model.predict([&] { return cuda_stream{handle.get_next_usable_stream().get()}; },
-                           handle.get_stream_pool_size(),
-                           thrust::raw_pointer_cast(output.data()),
-                           thrust::raw_pointer_cast(input.data()),
-                           input.size(),
-                           device_type::gpu,
-                           device_type::gpu,
-                           infer_type);
-    handle.sync_stream_pool();
-    EXPECT_EQ(output, expected);
-  }
 }
 
 }  // namespace nvforest
