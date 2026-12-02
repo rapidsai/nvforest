@@ -71,6 +71,13 @@ inline auto get_max_shared_mem_per_sm(int device_id)
   return index_type(cache.at(device_id));
 }
 
+inline auto get_reserved_shared_mem_per_block(int device_id)
+{
+  auto result = int{};
+  cuda_check(cudaDeviceGetAttribute(&result, cudaDevAttrReservedSharedMemoryPerBlock, device_id));
+  return index_type(result);
+}
+
 inline auto get_mem_clock_rate(int device_id)
 {
   auto result = int{};
