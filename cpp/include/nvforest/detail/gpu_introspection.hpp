@@ -78,6 +78,15 @@ inline auto get_reserved_shared_mem_per_block(int device_id)
   return index_type(result);
 }
 
+/* The GPU rounds the shared memory of a block up to this unit: 256 bytes up to compute capability
+ * 7.x and 128 bytes from 8.0 on */
+inline auto get_shared_mem_allocation_unit(int device_id)
+{
+  auto major = int{};
+  cuda_check(cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, device_id));
+  return index_type(major >= 8 ? 128 : 256);
+}
+
 inline auto get_mem_clock_rate(int device_id)
 {
   auto result = int{};
