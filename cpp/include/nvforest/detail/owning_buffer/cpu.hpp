@@ -22,7 +22,6 @@ struct owning_buffer<device_type::cpu, T> {
   auto* get() const { return data_.get(); }
 
  private:
-  // TODO(wphicks): Back this with RMM-allocated host memory
   std::unique_ptr<T[]> data_;
 };
 }  // namespace nvforest::detail
