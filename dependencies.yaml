@@ -27,7 +27,6 @@ files:
   devcontainers:
     output: none
     includes:
-      # "devcontainers" includes everything in "all", excluding test_python_xgboost
       - common_build
       - cuda
       - cuda_version
@@ -40,6 +39,7 @@ files:
       - py_version
       - rapids_build_backend
       - test_python
+      - test_python_xgboost
   cpp_all:
     output: conda
     matrix:
