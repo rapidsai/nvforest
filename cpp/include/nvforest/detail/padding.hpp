@@ -35,19 +35,6 @@ HOST DEVICE auto odd_padded_size(T val)
   return val | T{1};
 }
 
-/* Return how many blocks the shared memory of an SM holds when each block asks for shared_mem
- * bytes, after the host divides that memory evenly among the blocks as infer() does. The GPU
- * rounds the memory of each block up to its allocation unit and adds the bytes that it reserves
- * for every block. Requires 0 < shared_mem <= sm_shared_mem. */
-template <typename T>
-HOST DEVICE auto resident_blocks_by_shared_mem(
-  T shared_mem, T max_block_shared_mem, T sm_shared_mem, T allocation_unit, T reserved_per_block)
-{
-  auto divided = sm_shared_mem / (sm_shared_mem / shared_mem);
-  if (divided > max_block_shared_mem) { divided = max_block_shared_mem; }
-  return sm_shared_mem / (padded_size(divided, allocation_unit) + reserved_per_block);
-}
-
 /* Return the value that must be added to val to equal the next multiple of
  * alignment less than or equal to val */
 template <typename T, typename U>

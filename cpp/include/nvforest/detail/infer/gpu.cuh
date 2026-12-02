@@ -185,32 +185,22 @@ std::enable_if_t<D == device_type::gpu, void> infer(
     } while (shared_mem_per_block > max_overall_shared_mem && rows_per_block_iteration > 1);
   }
 
+  shared_mem_per_block = std::min(shared_mem_per_block, max_overall_shared_mem);
+
   // An odd row stride for the output workspace avoids shared memory bank conflicts. It takes up
-  // to one more element per row. Use it only where it fits the plan above without lowering the
-  // number of blocks per SM, counting the shared memory as the GPU allocates it for each block.
+  // to one more element per row. Use it only where the even division below gives the padded
+  // workspace the same shared memory per block as the dense one, which keeps the launch unchanged.
   if (row_output_size != 0) {
     auto const padded_workspace_size = compute_output_size(
       row_output_size, threads_per_block, rows_per_block_iteration, infer_type, true);
     auto const padded_shared_mem =
       rows_per_block_iteration * row_size_bytes + output_item_bytes * padded_workspace_size;
-    auto const allocation_unit     = get_shared_mem_allocation_unit(device_id);
-    auto const reserved_shared_mem = get_reserved_shared_mem_per_block(device_id);
-    auto const blocks_per_sm       = [&](index_type shared_mem) {
-      return std::min(resident_blocks_by_shared_mem(shared_mem,
-                                                    max_overall_shared_mem,
-                                                    max_shared_mem_per_sm,
-                                                    allocation_unit,
-                                                    reserved_shared_mem),
-                      max_resident_blocks / sm_count);
-    };
     if (padded_shared_mem <= max_overall_shared_mem &&
-        blocks_per_sm(padded_shared_mem) == blocks_per_sm(shared_mem_per_block)) {
+        max_shared_mem_per_sm / padded_shared_mem == max_shared_mem_per_sm / shared_mem_per_block) {
       output_workspace_size = padded_workspace_size;
       shared_mem_per_block  = padded_shared_mem;
     }
   }
-
-  shared_mem_per_block = std::min(shared_mem_per_block, max_overall_shared_mem);
 
   // Divide shared mem evenly
   shared_mem_per_block = std::min(

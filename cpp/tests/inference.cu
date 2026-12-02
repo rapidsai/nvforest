@@ -187,8 +187,8 @@ TEST(Inference, EmptyStreamPool)
     std::invalid_argument);
 }
 
-// The output workspace of these forests fills the shared memory of a block exactly, which leaves
-// no room for an odd row stride. Inference must keep the launch plan that fits.
+// At the requested chunk size, the output workspace of these forests alone takes all the shared
+// memory of a block. Inference must still find a launch plan that fits.
 TEST(Inference, WorkspaceThatFillsSharedMemory)
 {
   int max_shared_mem_per_block{};
