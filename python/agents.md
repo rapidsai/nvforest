@@ -63,9 +63,7 @@
 - Missing `const` qualifiers on read-only data
 
 ### RAPIDS Integration
-- Incorrect use of RAFT handles or CUDA streams
-- Improper RMM memory resource usage (not respecting user-configured memory pools)
-- Device memory handling that doesn't follow RAPIDS patterns (e.g., not using rmm::device_buffer)
+- Incorrect use of CUDA streams
 - Missing support for standard GPU array inputs (cupy arrays, __cuda_array_interface__)
 
 ### Dependencies
@@ -241,15 +239,13 @@ model = treelite.Model.load(filepath, format='xgboost_json')
 - Proper error handling that converts C++ exceptions to Python exceptions
 
 **RAPIDS Integration**:
-- Use RAFT handles consistently for GPU resource management and CUDA stream access
-- Use RMM for device memory allocation (respect user-configured memory pools)
-- Support device memory inputs via __cuda_array_interface__ (cupy arrays, rmm DeviceBuffer)
+- Support device memory inputs via __cuda_array_interface__ (cupy arrays)
 - Pass CUDA streams through the API to enable asynchronous operation
 
 **Lightweight Design Philosophy**:
 nvForest must remain a lean, focused inference library. When reviewing changes that add dependencies:
 - **Question every new dependency**: Is it absolutely necessary? Can we achieve the same with existing deps?
-- **Allowed dependencies**: numpy, treelite, and RAPIDS core libs (rmm, pylibraft)
+- **Allowed dependencies**: numpy, treelite
 - **Avoid**: Large ML frameworks, libraries with heavy transitive dependencies, optional "nice-to-have" deps
 - **Install size matters**: New deps should not significantly increase wheel/conda package size
 - **Runtime dependencies are costly**: Each new import adds startup time and potential version conflicts

@@ -36,10 +36,6 @@ set(BUILD_NVFOREST_TESTS OFF)
 set(NVFOREST_CPP_TARGET "nvforest")
 set(NVFOREST_CPP_SRC "../../cpp")
 
-# --- raft --- #
-set(NVFOREST_RAFT_CLONE_ON_PIN OFF)
-set(NVFOREST_EXCLUDE_RAFT_FROM_ALL ON)
-
 # --- treelite --- #
 set(NVFOREST_PYTHON_TREELITE_TARGET treelite::treelite_static)
 set(NVFOREST_USE_TREELITE_STATIC ON)

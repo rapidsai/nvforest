@@ -956,6 +956,22 @@ def test_cuda_core_stream():
         previous_device.set_current()
 
 
+def test_cupy_stream():
+    stream = cp.cuda.Stream(non_blocking=True)
+    X, y = _simulate_data(
+        100, 8, n_informative=2, random_state=0, classification=True
+    )
+    skl_model = RandomForestClassifier(
+        max_depth=3, random_state=0, n_estimators=5
+    ).fit(X, y)
+    fm = nvforest.load_from_sklearn(skl_model, device="gpu", stream=stream)
+
+    assert int(fm.forest.stream.handle) == stream.ptr
+    np.testing.assert_almost_equal(
+        cp.asnumpy(fm.predict_proba(X)), skl_model.predict_proba(X)
+    )
+
+
 @pytest.mark.parametrize(
     "non_blocking", [False, True], ids=["null_stream", "non_blocking_stream"]
 )

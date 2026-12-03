@@ -62,7 +62,6 @@ reviews:
         - Flag changes to public APIs that need documentation updates
         - Review Cython memory management (especially for GPU buffers)
         - Check for proper error handling and exception messages
-        - Verify proper use of RAPIDS conventions (RMM memory management, RAFT handles)
         - For .pyx/.pxd files, check proper use of typed memoryviews and GIL handling
 
     - path: "cpp/src/**/*.cu"

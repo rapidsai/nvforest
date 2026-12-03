@@ -76,8 +76,6 @@ outputs:
         - ${{ stdlib("c") }}
       host:
         - cuda-version =${{ cuda_version }}
-        - libraft-headers =${{ minor_version }}
-        - librmm =${{ minor_version }}
         - rapids-logger =0.3
         - treelite ${{ treelite_version_build }}
         - cuda-cudart-dev
@@ -105,20 +103,17 @@ outputs:
         - libgomp >=${{ c_compiler_version }}
         - cuda-version =${{ cuda_version }}
         - rapids-logger =0.3
-        - librmm =${{ minor_version }}
         - treelite ${{ treelite_version_build }}
         - cuda-cudart-dev
       run:
         - libgomp >=${{ c_compiler_version }}
         - ${{ pin_compatible("cuda-version", upper_bound="x", lower_bound="x") }}
-        - librmm =${{ minor_version }}
         - rapids-logger =0.3
         - treelite ${{ treelite_version_run }}
       ignore_run_exports:
         by_name:
           - cuda-cudart
           - cuda-version
-          - librmm
           - libcusolver
     about:
       homepage: ${{ load_from_file("python/libnvforest/pyproject.toml").project.urls.Homepage }}
@@ -147,13 +142,11 @@ outputs:
       run:
         - ${{ pin_compatible("cuda-version", upper_bound="x", lower_bound="x") }}
         - ${{ pin_subpackage("libnvforest", exact=True) }}
-        - librmm =${{ minor_version }}
         - treelite ${{ treelite_version_run }}
       ignore_run_exports:
         by_name:
           - cuda-cudart
           - cuda-version
-          - librmm
     about:
       homepage: ${{ load_from_file("python/libnvforest/pyproject.toml").project.urls.Homepage }}
       license: ${{ load_from_file("python/libnvforest/pyproject.toml").project.license }}
