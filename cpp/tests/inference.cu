@@ -11,6 +11,7 @@
 #include <nvforest/treelite_importer.hpp>
 
 #include <cuda/stream>
+#include <thrust/device_vector.h>
 
 #include <gtest/gtest.h>
 #include <treelite/model_builder.h>
