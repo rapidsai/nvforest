@@ -1,6 +1,9 @@
 # catch-all codeowner for any files not matched by the rules below
 * @rapidsai/nvforest-python-codeowners
 
+# repository-wide contribution guidelines
+/CONTRIBUTING.md @rapidsai/nvforest-python-codeowners @rapidsai/nvforest-cpp-codeowners
+
 # cpp code owners
 cpp/               @rapidsai/nvforest-cpp-codeowners
 
