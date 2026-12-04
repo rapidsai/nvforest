@@ -24,25 +24,6 @@ files:
       - rapids_build_backend
       - test_python
       - test_python_xgboost
-  devcontainers:
-    output: none
-    includes:
-      # "devcontainers" includes everything in "all", excluding test_python_xgboost
-      # The libxgboost package depends on librmm but we do not want to have a
-      # package depending on librmm in devcontainers since it should be built
-      # from source.
-      - common_build
-      - cuda
-      - cuda_version
-      - depends_on_cuda_python
-      - depends_on_cuda_core
-      - depends_on_cupy
-      - depends_on_rapids_logger
-      - py_build_nvforest
-      - py_run_nvforest
-      - py_version
-      - rapids_build_backend
-      - test_python
   cpp_all:
     output: conda
     matrix:
