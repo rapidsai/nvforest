@@ -104,6 +104,10 @@ GPU drivers, and CUDA versions.
 
 See the build [guide](BUILD.md).
 
+## Contributing
+
+See the [contribution guidelines](CONTRIBUTING.md) for reporting issues, preparing changes, and submitting pull requests.
+
 ## Contact
 
 Find out more: [NVIDIA CUDA-X for Data Science](https://developer.nvidia.com/topics/ai/data-science/cuda-x-for-data-science)
