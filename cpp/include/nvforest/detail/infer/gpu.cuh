@@ -33,13 +33,15 @@ namespace nvforest::detail::inference {
 inline auto compute_output_size(index_type row_output_size,
                                 index_type threads_per_block,
                                 index_type rows_per_block_iteration,
-                                infer_kind infer_type = infer_kind::default_kind)
+                                infer_kind infer_type = infer_kind::default_kind,
+                                bool odd_row_stride   = false)
 {
-  auto result = row_output_size * rows_per_block_iteration;
+  auto row_stride = row_output_size;
   if (infer_type == infer_kind::default_kind) {
-    result *= ceildiv(threads_per_block, rows_per_block_iteration);
+    row_stride *= ceildiv(threads_per_block, rows_per_block_iteration);
   }
-  return result;
+  if (odd_row_stride) { row_stride = odd_padded_size(row_stride); }
+  return row_stride * rows_per_block_iteration;
 }
 
 /* A wrapper around the underlying inference kernels to support dispatching to
@@ -184,6 +186,21 @@ std::enable_if_t<D == device_type::gpu, void> infer(
   }
 
   shared_mem_per_block = std::min(shared_mem_per_block, max_overall_shared_mem);
+
+  // An odd row stride for the output workspace avoids shared memory bank conflicts. It takes up
+  // to one more element per row. Use it only where the even division below gives the padded
+  // workspace the same shared memory per block as the dense one, which keeps the launch unchanged.
+  if (row_output_size != 0) {
+    auto const padded_workspace_size = compute_output_size(
+      row_output_size, threads_per_block, rows_per_block_iteration, infer_type, true);
+    auto const padded_shared_mem =
+      rows_per_block_iteration * row_size_bytes + output_item_bytes * padded_workspace_size;
+    if (padded_shared_mem <= max_overall_shared_mem &&
+        max_shared_mem_per_sm / padded_shared_mem == max_shared_mem_per_sm / shared_mem_per_block) {
+      output_workspace_size = padded_workspace_size;
+      shared_mem_per_block  = padded_shared_mem;
+    }
+  }
 
   // Divide shared mem evenly
   shared_mem_per_block = std::min(
