@@ -8,7 +8,6 @@
 #include <nvforest/cuda_stream.hpp>
 #include <nvforest/detail/ceildiv.hpp>
 #include <nvforest/detail/cuda_check.hpp>
-#include <nvforest/detail/device_id.hpp>
 #include <nvforest/detail/forest.hpp>
 #include <nvforest/detail/gpu_introspection.hpp>
 #include <nvforest/detail/gpu_support.hpp>
@@ -34,25 +33,15 @@ namespace nvforest::detail::inference {
 inline auto compute_output_size(index_type row_output_size,
                                 index_type threads_per_block,
                                 index_type rows_per_block_iteration,
-                                infer_kind infer_type = infer_kind::default_kind)
+                                infer_kind infer_type = infer_kind::default_kind,
+                                bool odd_row_stride   = false)
 {
-  auto result = row_output_size * rows_per_block_iteration;
+  auto row_stride = row_output_size;
   if (infer_type == infer_kind::default_kind) {
-    result *= ceildiv(threads_per_block, rows_per_block_iteration);
+    row_stride *= ceildiv(threads_per_block, rows_per_block_iteration);
   }
-  return result;
-}
-
-// If a non-default stream is provided, it must reside on the correct device.
-inline void validate_stream(device_id<device_type::gpu> device, cuda::stream_ref stream)
-{
-  if (stream != cuda::stream_ref{cudaStream_t{cudaStreamDefault}} &&
-      stream != cuda::stream_ref{cudaStreamLegacy} &&
-      stream != cuda::stream_ref{cudaStreamPerThread} && stream.device().get() != device.value()) {
-    throw std::runtime_error{std::string("Stream on the wrong device. ") +
-                             "Expected: " + std::to_string(device.value()) +
-                             ", Actual: " + std::to_string(stream.device().get())};
-  }
+  if (odd_row_stride) { row_stride = odd_padded_size(row_stride); }
+  return row_stride * rows_per_block_iteration;
 }
 
 /* A wrapper around the underlying inference kernels to support dispatching to
@@ -108,16 +97,14 @@ std::enable_if_t<D == device_type::gpu, void> infer(
   categorical_data_t categorical_data            = nullptr,
   infer_kind infer_type                          = infer_kind::default_kind,
   std::optional<index_type> specified_chunk_size = std::nullopt,
-  device_id<D> device                            = device_id<D>{},
   cuda_stream stream                             = cuda_stream{})
 {
   using output_t = typename forest_t::template raw_output_type<vector_output_t>;
 
-  validate_stream(device, cuda::stream_ref{stream});
-
-  auto sm_count                       = get_sm_count(device);
-  auto const max_shared_mem_per_block = get_max_shared_mem_per_block(device);
-  auto const max_shared_mem_per_sm    = get_max_shared_mem_per_sm(device);
+  int device_id                       = get_current_device_id();
+  auto sm_count                       = get_sm_count(device_id);
+  auto const max_shared_mem_per_block = get_max_shared_mem_per_block(device_id);
+  auto const max_shared_mem_per_sm    = get_max_shared_mem_per_sm(device_id);
   auto const max_overall_shared_mem   = std::min(max_shared_mem_per_block, max_shared_mem_per_sm);
 
   auto row_size_bytes  = index_type(index_type(sizeof(typename forest_t::io_type) * col_count));
@@ -155,7 +142,8 @@ std::enable_if_t<D == device_type::gpu, void> infer(
   // shared memory and just maximize occupancy
   if (threads_per_block < WARP_SIZE) { threads_per_block = MAX_THREADS_PER_BLOCK; }
 
-  auto const max_resident_blocks = sm_count * (get_max_threads_per_sm(device) / threads_per_block);
+  auto const max_resident_blocks =
+    sm_count * (get_max_threads_per_sm(device_id) / threads_per_block);
 
   // Compute shared memory usage based on minimum or specified
   // rows_per_block_iteration
@@ -199,14 +187,29 @@ std::enable_if_t<D == device_type::gpu, void> infer(
 
   shared_mem_per_block = std::min(shared_mem_per_block, max_overall_shared_mem);
 
+  // An odd row stride for the output workspace avoids shared memory bank conflicts. It takes up
+  // to one more element per row. Use it only where the even division below gives the padded
+  // workspace the same shared memory per block as the dense one, which keeps the launch unchanged.
+  if (row_output_size != 0) {
+    auto const padded_workspace_size = compute_output_size(
+      row_output_size, threads_per_block, rows_per_block_iteration, infer_type, true);
+    auto const padded_shared_mem =
+      rows_per_block_iteration * row_size_bytes + output_item_bytes * padded_workspace_size;
+    if (padded_shared_mem <= max_overall_shared_mem &&
+        max_shared_mem_per_sm / padded_shared_mem == max_shared_mem_per_sm / shared_mem_per_block) {
+      output_workspace_size = padded_workspace_size;
+      shared_mem_per_block  = padded_shared_mem;
+    }
+  }
+
   // Divide shared mem evenly
   shared_mem_per_block = std::min(
     max_overall_shared_mem, max_shared_mem_per_sm / (max_shared_mem_per_sm / shared_mem_per_block));
 
   auto num_blocks = std::min(ceildiv(row_count, rows_per_block_iteration), MAX_BLOCKS);
   if (row_output_size == 0) {
-    global_workspace = buffer<output_t>{
-      output_workspace_size * num_blocks, device_type::gpu, device.value(), stream};
+    global_workspace =
+      buffer<output_t>{output_workspace_size * num_blocks, device_type::gpu, stream};
   }
 
   /**

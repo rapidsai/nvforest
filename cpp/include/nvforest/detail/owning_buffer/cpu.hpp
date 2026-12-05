@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 #pragma once
-#include <nvforest/detail/device_id.hpp>
 #include <nvforest/detail/owning_buffer/base.hpp>
 #include <nvforest/device_type.hpp>
 
@@ -23,7 +22,6 @@ struct owning_buffer<device_type::cpu, T> {
   auto* get() const { return data_.get(); }
 
  private:
-  // TODO(wphicks): Back this with RMM-allocated host memory
   std::unique_ptr<T[]> data_;
 };
 }  // namespace nvforest::detail

@@ -79,18 +79,14 @@ IncludeCategories:
     Priority:        2
   - Regex:           '^<nvforest/' # nvForest includes
     Priority:        3
-  - Regex:           '^<(raft|kvikio)' # Other RAPIDS includes
-    Priority:        4
-  - Regex:           '^<rmm/' # RMM includes
-    Priority:        5
   - Regex:           '^<(thrust|cub|cuda)/' # CCCL includes
-    Priority:        6
+    Priority:        4
   - Regex:           '^<(cooperative_groups|cuco|cuda|device_types|driver_types|math_constants|nvtx3)' # CUDA includes
-    Priority:        6
+    Priority:        4
   - Regex:           '^<.*\..*' # other system includes (e.g. with a '.')
-    Priority:        7
+    Priority:        5
   - Regex:           '^<[^.]+' # STL includes (no '.')
-    Priority:        8
+    Priority:        6
 IndentCaseLabels: true
 IndentPPDirectives: None
 IndentWidth:     2

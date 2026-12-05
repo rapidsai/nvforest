@@ -83,12 +83,3 @@ rapids_cython_create_modules(
   SOURCE_FILES "nvforest/detail/treelite.pyx"
   LINKED_LIBRARIES "${linked_libraries}"
   INSTALL_DIR nvforest/detail MODULE_PREFIX nvforest_)
-
-# The deprecated `handle=` support cimports pylibraft, so this module needs raft/rmm headers
-find_package(raft "${RAPIDS_VERSION}" REQUIRED)
-
-rapids_cython_create_modules(
-  CXX
-  SOURCE_FILES "nvforest/detail/raft_stream.pyx"
-  LINKED_LIBRARIES "${linked_libraries}" raft::raft
-  INSTALL_DIR nvforest/detail MODULE_PREFIX nvforest_)

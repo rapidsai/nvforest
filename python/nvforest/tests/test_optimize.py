@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION.
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 # Tests for the optimize() method.
@@ -70,7 +70,7 @@ def _build_and_save_xgboost(
     """Train small xgboost classifier and saves it to model_path"""
     dtrain = xgb.DMatrix(X_train, label=y_train)
 
-    params = {"eval_metric": "error", "max_depth": 25, "device": "cuda"}
+    params = {"eval_metric": "error", "max_depth": 25, "device": "cpu"}
 
     if classification:
         if n_classes == 2:

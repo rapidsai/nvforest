@@ -92,7 +92,7 @@
 - Inappropriate use of exceptions in performance-critical inference paths
 - Missing or incomplete error propagation from CUDA to user APIs
 - Significant code duplication (3+ occurrences) in kernel or inference logic
-- Reinventing functionality already available in dependencies (thrust, cccl, rmm, RAFT)
+- Reinventing functionality already available in dependencies (thrust, cccl)
 - **Adding new dependencies without strong justification** (nvForest must remain lightweight)
 - **Heavy dependencies that increase build time, binary size, or complexity** (prefer header-only or minimal deps)
 
@@ -334,7 +334,7 @@ Consider: Replace assertion with explicit NaN/Inf handling, or use configurable 
 nvForest must remain a lean, focused inference library. When reviewing changes that add dependencies:
 - **Question every new dependency**: Is it absolutely necessary? Can we achieve the same with existing deps?
 - **Prefer header-only libraries**: Minimize link-time and binary size impact
-- **Allowed dependencies**: CUDA toolkit, Treelite, CCCL (thrust/cub), RMM, RAFT (header-only portions)
+- **Allowed dependencies**: CUDA toolkit, Treelite, CCCL (thrust/cub)
 - **Avoid**: Large frameworks, libraries with heavy transitive dependencies, optional "nice-to-have" deps
 - **Build time matters**: New deps should not significantly increase compile time
 - If functionality exists in an allowed dependency, use it rather than adding a new one

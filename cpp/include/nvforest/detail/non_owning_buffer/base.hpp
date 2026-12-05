@@ -20,7 +20,6 @@ struct non_owning_buffer {
   auto* get() const { return data_; }
 
  private:
-  // TODO(wphicks): Back this with RMM-allocated host memory
   T* data_;
 };
 }  // namespace nvforest::detail
