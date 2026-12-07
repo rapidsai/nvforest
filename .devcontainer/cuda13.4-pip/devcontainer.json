@@ -14,7 +14,7 @@
   "runArgs": [
     "--rm",
     "--name",
-    "${localEnv:USER:anon}-rapids-${localWorkspaceFolderBasename}-26.12-cuda13.4-pip",
+    "${localEnv:USER:anon}-rapids-${localWorkspaceFolderBasename}-27.02-cuda13.4-pip",
     "--ulimit",
     "nofile=500000"
   ],
