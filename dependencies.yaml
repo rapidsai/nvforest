@@ -215,7 +215,6 @@ dependencies:
       - output_types: [conda, requirements, constraints, pyproject]
         packages:
           - cython>=3.0.0
-          - treelite==4.8.1
   py_run_nvforest:
     common:
       - output_types: [conda, requirements, constraints, pyproject]
@@ -338,7 +337,7 @@ dependencies:
           - breathe>=5.1.0
           - graphviz
           - numpydoc
-          - &packaging packaging
+          - packaging
           - sphinx
           - sphinx-copybutton
           - sphinx-llm>=1.1.0
@@ -408,7 +407,6 @@ dependencies:
       - output_types: [conda, requirements, constraints, pyproject]
         packages:
           - click
-          - *packaging
           - pandas
           - pytest
           - pytest-cov
