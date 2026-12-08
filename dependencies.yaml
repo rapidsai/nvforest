@@ -335,7 +335,7 @@ dependencies:
     common:
       - output_types: [conda, requirements, constraints]
         packages:
-          - breathe
+          - breathe>=5.1.0
           - graphviz
           - numpydoc
           - &packaging packaging
