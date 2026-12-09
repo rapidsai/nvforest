@@ -1,3 +1,60 @@
+# nvforest 26.12.00 (9 Dec 2026)
+
+### 🚨 Breaking Changes
+* Remove RMM dependency and prepare for RAFT removal, Part 1 by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/219
+* Remove RMM dependency and prepare for RAFT removal, Part 2 by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/193
+* Depend on cuda-core with CUDA version specific extras by @betatim in https://github.com/rapidsai/nvforest/pull/277
+### 🐛 Bug Fixes
+* Remove `rapidsai` from channel resolution to avoid `rapids-xgboost` by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/221
+* Fix single-precision routing for models with float64 thresholds by @victor-ab in https://github.com/rapidsai/nvforest/pull/245
+* Fix categorical split evaluation for negative float inputs by @nateGeorge in https://github.com/rapidsai/nvforest/pull/247
+* Migrate conda recipes to rattler-build staging outputs by @csadorf in https://github.com/rapidsai/nvforest/pull/253
+* Align CUDA bindings minimums with oldest tests by @vyasr in https://github.com/rapidsai/nvforest/pull/254
+* Declare libgomp as a libnvforest and libnvforest-tests host dependency by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/257
+* Exclude localhost from lychee link checks by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/272
+* Order GPU inference after pending work on CuPy's current stream by @0z5a in https://github.com/rapidsai/nvforest/pull/278
+* Avoid CMake 4.5 CUDA target export incompatibility by @vyasr in https://github.com/rapidsai/nvforest/pull/286
+### 📖 Documentation
+* Remove RAPIDS branding from docs by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/229
+* Add initial blog post for nvForest by @btepera in https://github.com/rapidsai/nvforest/pull/211
+* Enable agent-friendly documentation by @jacobtomlinson in https://github.com/rapidsai/nvforest/pull/239
+* add build docs instructions by @ncclementi in https://github.com/rapidsai/nvforest/pull/262
+### 🛠️ Improvements
+* Update devcontainers to 26.12 by @msarahan in https://github.com/rapidsai/nvforest/pull/218
+* docs-build: switch to RTX Pro 6000 by @jameslamb in https://github.com/rapidsai/nvforest/pull/220
+* Add scheduled Lychee link check by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/206
+* RM unused version-map parameter from GHA workflows by @josephine-wolf-oberholtzer in https://github.com/rapidsai/nvforest/pull/234
+* Use new `verify-dependencies` hook from pre-commit-hooks by @KyleFromNVIDIA in https://github.com/rapidsai/nvforest/pull/237
+* Update Doxygen to 1.18.0 by @vuule in https://github.com/rapidsai/nvforest/pull/232
+* Update Treelite to 4.7.2 by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/238
+* Seed pre-commit cache from main builds by @bdice in https://github.com/rapidsai/nvforest/pull/242
+* ci: use proxy cache for pypi.anaconda.org, remove pip indices from dependencies.yaml by @jameslamb in https://github.com/rapidsai/nvforest/pull/244
+* [CI] Use the default cpu8 node by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/243
+* Drop Python 3.11 support by @jameslamb in https://github.com/rapidsai/nvforest/pull/249
+* benchmarks: adjust to LightGBM not supporting GPU inference by @jameslamb in https://github.com/rapidsai/nvforest/pull/251
+* Remove per-iteration barrier in GPU inference task loop by @nateGeorge in https://github.com/rapidsai/nvforest/pull/250
+* Use rapids-github-fetch in ci/check_style.sh by @bdice in https://github.com/rapidsai/nvforest/pull/255
+* Use new `constraints` type from DFG by @KyleFromNVIDIA in https://github.com/rapidsai/nvforest/pull/260
+* Support vector leaf regressor from XGBoost. by @trivialfis in https://github.com/rapidsai/nvforest/pull/259
+* Remove CI telemetry setup and reporting by @msarahan in https://github.com/rapidsai/nvforest/pull/256
+* Remove `constraints` argument from `rapids-generate-pip-constraints` by @KyleFromNVIDIA in https://github.com/rapidsai/nvforest/pull/261
+* Improve Treelite pinning; Use Treelite 4.8.1 by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/263
+* Build and test with CUDA 13.4.3 by @jameslamb in https://github.com/rapidsai/nvforest/pull/265
+* ci: Revert matrix_type overrides in for CUDA 13.4 by @jameslamb in https://github.com/rapidsai/nvforest/pull/266
+* Deprecate the use of `device_id` by @chyunsu3 in https://github.com/rapidsai/nvforest/pull/273
+* Update pip devcontainers to UCX 1.21.1 by @jameslamb in https://github.com/rapidsai/nvforest/pull/291
+
+## New Contributors
+* @vuule made their first contribution in https://github.com/rapidsai/nvforest/pull/232
+* @victor-ab made their first contribution in https://github.com/rapidsai/nvforest/pull/245
+* @nateGeorge made their first contribution in https://github.com/rapidsai/nvforest/pull/247
+* @btepera made their first contribution in https://github.com/rapidsai/nvforest/pull/211
+* @jacobtomlinson made their first contribution in https://github.com/rapidsai/nvforest/pull/239
+* @betatim made their first contribution in https://github.com/rapidsai/nvforest/pull/277
+* @0z5a made their first contribution in https://github.com/rapidsai/nvforest/pull/278
+
+**Full Changelog**: https://github.com/rapidsai/nvforest/compare/v26.12.00a...release/26.12
+
 # nvforest 26.10.00 (7 Oct 2026)
 
 ### 🚨 Breaking Changes
