@@ -70,9 +70,9 @@ endfunction()
 
 find_and_configure_treelite(
   VERSION
-  4.8.1
+  4.9.0
   PINNED_TAG
-  79c2fe214fd0619e39ee6b915a64c49389e625c5
+  7ccd0d24621fa10007f9e35cd0335cdd2cccb5ce
   EXCLUDE_FROM_ALL
   ${NVFOREST_EXCLUDE_TREELITE_FROM_ALL}
   BUILD_STATIC_LIBS
